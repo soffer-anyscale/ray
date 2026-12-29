@@ -934,6 +934,11 @@ class Expr(ABC):
         ``1.1``, which ``float32`` can't represent exactly, returns ``float64``.
         ``NaN`` in a float column isn't null, so it isn't replaced.
 
+        A ``fill_value`` of a type incompatible with the expression, such as a
+        string for an integer column, raises ``pyarrow.ArrowNotImplementedError``
+        when the expression is evaluated, or here if the expression's type is
+        already known.
+
         Args:
             fill_value: The scalar to use in place of nulls. A literal expression
                 such as ``lit(0)`` is also accepted.
@@ -945,10 +950,6 @@ class Expr(ABC):
             TypeError: If ``fill_value`` is a non-literal expression, such as a
                 column reference.
             ValueError: If ``fill_value`` is ``None``.
-            pyarrow.ArrowNotImplementedError: If ``fill_value`` has a type
-                incompatible with the expression, such as a string for an
-                integer column. This is raised when the expression is evaluated,
-                or here if the expression's type is already known.
 
         Example:
             >>> from ray.data.expressions import col
